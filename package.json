@@ -1,6 +1,6 @@
 {
   "name": "fatestack",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Unified Chinese metaphysics engine — Zi Wei Dou Shu + BaZi + I Ching. Deterministic charts, LLM-ready output.",
   "type": "module",
   "license": "MIT",
