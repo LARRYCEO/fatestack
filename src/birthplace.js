@@ -22,6 +22,7 @@ export const REGIONS = [
   { id: 'FR',   label: '法國',     iana: 'Europe/Paris',     lon: 2.35 },
   { id: 'AUS',  label: '澳洲東部', iana: 'Australia/Sydney', lon: 151.2 },
   { id: 'NZ',   label: '紐西蘭',   iana: 'Pacific/Auckland', lon: 174.8 },
+  { id: 'ZA',   label: '南非',     iana: 'Africa/Johannesburg', lon: 28.2 },
 ];
 
 export function regionById(id) {
