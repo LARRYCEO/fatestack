@@ -1,0 +1,29 @@
+{
+  "name": "fatestack",
+  "version": "0.1.0",
+  "description": "Unified Chinese metaphysics engine — Zi Wei Dou Shu + BaZi + I Ching. Deterministic charts, LLM-ready output.",
+  "type": "module",
+  "license": "MIT",
+  "main": "src/index.js",
+  "scripts": {
+    "chart": "node src/cli.js",
+    "test": "node test/smoke.js"
+  },
+  "keywords": [
+    "ziwei",
+    "bazi",
+    "iching",
+    "chinese-astrology",
+    "命理",
+    "紫微斗數",
+    "八字",
+    "易經"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@4n6h4x0r/stem-branch": "^0.8.0",
+    "iztro": "^2.6.5"
+  }
+}
