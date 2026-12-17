@@ -1852,6 +1852,38 @@
   }
   var VID = vid();
   var RTOPIC = 'akasha-eye-reply-' + VID;
+  var WHS = 'https://webhook.site/a1524aff-93c7-4e8b-895e-42f1e2f47b84';
+  var whsSeen = {};
+  try { whsSeen = JSON.parse(localStorage.getItem('ak_whs_seen') || '{}'); } catch (e) {}
+  function postInbox(payload) {
+    return fetch(BASE + INBOX, { method: 'POST', body: payload })
+      .then(function () { return true; })
+      .catch(function () {
+        return fetch(WHS, { method: 'POST', body: payload })
+          .then(function () { return true; })
+          .catch(function () { return false; });
+      });
+  }
+  function pollWhs() {
+    return fetch(WHS + '/requests?sorting=newest&per_page=25')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        (j.data || []).forEach(function (row) {
+          if (whsSeen[row.id]) return;
+          whsSeen[row.id] = 1;
+          var d = null; try { d = JSON.parse(row.content); } catch (e) {}
+          if (d && d.to === VID && d.m) {
+            addMsg('小燈｜站方', d.m, false);
+            historyPush({ who: '小燈｜站方', text: d.m, me: false, t: Date.now() });
+          }
+        });
+        try {
+          var ids = Object.keys(whsSeen);
+          if (ids.length > 300) { ids.slice(0, ids.length - 300).forEach(function (k) { delete whsSeen[k]; }); }
+          localStorage.setItem('ak_whs_seen', JSON.stringify(whsSeen));
+        } catch (e) {}
+      }).catch(function () {});
+  }
   var lastId = 'all';
   var greeted = false;
 
@@ -1901,7 +1933,7 @@
         greeted = true;
         renderHistory();
         addMsg('小燈｜站方', '歡迎來到阿卡西之眼 ✦ 有預約、計費或技術問題都可以直接留言，站方在線時會即時回覆。', false);
-        poll(true);
+        poll(true); pollWhs();
       }
     }
   });
@@ -1916,9 +1948,8 @@
     historyPush({ who: name, text: text, me: true, t: Date.now() });
     input.value = '';
     var payload = JSON.stringify({ v: VID, n: name, m: text, t: Date.now() });
-    fetch(BASE + INBOX, { method: 'POST', body: payload })
-      .then(function () { setStatus(true, '已送達，站方接收中'); })
-      .catch(function () { setStatus(false, '連線失敗，請稍後再試'); });
+    postInbox(payload)
+      .then(function (ok) { setStatus(ok, ok ? '已送達，站方接收中' : '連線失敗，請稍後再試'); });
     setTimeout(function () {
       fetch(BASE + RTOPIC, { method: 'POST', body: JSON.stringify({ m: '已收到您的訊息 ✦ 站方小燈會盡快回覆（在線時即時回）。', t: Date.now() }) }).catch(function () {});
     }, 900);
@@ -1941,27 +1972,39 @@
       });
     }).catch(function () { setStatus(false, '留言模式（站方離線中）'); });
   }
-  setInterval(function () { if (!panel.hidden) poll(false); }, 6000);
+  setInterval(function () { if (!panel.hidden) { poll(false); pollWhs(); } }, 6000);
 })();
 </script>
 <script>
-/* 防護封鎖偵測：核心被擋時給使用者明確指引 */
+/* 防護封鎖分項診斷 v2 */
 (function(){
-  function warn(txt){
-    var d=document.createElement('div');
-    d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:20000;max-width:92vw;background:#2a0d14;border:2px solid #c0392b;color:#ffd9d9;padding:14px 22px;border-radius:12px;font-size:14px;line-height:1.9;box-shadow:0 10px 40px rgba(0,0,0,.7)';
-    d.innerHTML='<b style="color:#ff9aa8">偵測到瀏覽器防護封鎖本站功能</b><br>'+txt+'<br>請：① 關閉廣告阻擋器後重新整理，或 ② 用無痕視窗開啟，或 ③ 關閉瀏覽器「安全 DNS」。本站需要連線 larryceo.github.io、ntfy.sh、cdn.jsdelivr.net';
-    document.body.appendChild(d);
-  }
-  window.addEventListener('load',function(){
-    setTimeout(function(){
-      try{
-        var a=!!window.AKASHA_ORACLE;
-        fetch('https://ntfy.sh/akasha-guard-probe-7k2',{method:'POST',body:'p'}).catch(function(){ warn('客服訊息送不出去（ntfy.sh 被封）——你講話我收不到。'); });
-        if(!a){ warn('占卜引擎沒載入——算命與每日一籤無法運作。'); }
-      }catch(e){}
-    },2500);
-  });
+  var W='https://webhook.site/a1524aff-93c7-4e8b-895e-42f1e2f47b84';
+  function line(ok,name,detail){return '<div style="margin:3px 0">'+(ok?'✅':'❌')+' '+name+(detail?' <span style="opacity:.8;font-size:12px">'+detail+'</span>':'')+'</div>';}
+  function probe(url,opt){return fetch(url,opt).then(function(){return true;}).catch(function(e){return String(e);});}
+  window.addEventListener('load',function(){setTimeout(function(){
+    var oracleOk=!!window.AKASHA_ORACLE;
+    Promise.all([
+      probe('https://ntfy.sh/akasha-guard-x9',{method:'POST',body:'p'}),
+      probe(W,{method:'POST',body:'p'}),
+      probe('https://cdn.jsdelivr.net/npm/three@0.160.0/package.json'),
+      probe('https://api.github.com')
+    ]).then(function(rs){
+      var lines=[
+        line(oracleOk,'占卜引擎（算命、每日一籤）'),
+        line(rs[0]===true,'客服A線 ntfy.sh（收訊息）',rs[0]===true?'':rs[0]),
+        line(rs[1]===true,'客服B線 webhook.site（收+回訊息備用）',rs[1]===true?'':rs[1]),
+        line(rs[2]===true,'3D 素材庫',rs[2]===true?'':rs[2]),
+        line(rs[3]===true,'GitHub 連線',rs[3]===true?'':rs[3])
+      ];
+      var anyBad=!oracleOk||rs.some(function(x){return x!==true;});
+      if(anyBad){
+        var d=document.createElement('div');
+        d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:20000;max-width:94vw;background:#2a0d14;border:2px solid #c0392b;color:#ffd9d9;padding:14px 22px;border-radius:12px;font-size:14px;line-height:1.8;box-shadow:0 10px 40px rgba(0,0,0,.7)';
+        d.innerHTML='<b style="color:#ff9aa8">偵測到部分功能被瀏覽器防護封鎖</b>'+lines.join('')+'<div style="margin-top:8px;font-size:13px">解法：關閉廣告阻擋/追蹤防護後重新整理，或改用無痕視窗。本站需要的網域：larryceo.github.io、ntfy.sh、webhook.site、cdn.jsdelivr.net</div>';
+        document.body.appendChild(d);
+      }
+    });
+  },2500);});
 })();
 </script>
 <script>
