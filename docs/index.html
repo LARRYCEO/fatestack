@@ -44,6 +44,17 @@
 
 <body>
   <a class="skip-link" href="#main-content">跳至主要內容</a>
+<!-- ??餃蔣嚗???瘝絡撘?撠?-->
+<div id="intro-overlay" class="intro-overlay" aria-hidden="false">
+  <video id="intro-a" class="intro-video" src="assets/intro-a.mp4" muted playsinline preload="auto"></video>
+  <video id="intro-b" class="intro-video" src="assets/intro-b.mp4" muted playsinline preload="auto" hidden></video>
+  <div id="intro-card" class="intro-card">
+    <div class="intro-card-title">?踹镼蹂???/div>
+    <div class="intro-card-sub">隞亦換敺格??詻???餃??晞憛?嚗??銝???????</div>
+  </div>
+  <button id="intro-mute" class="intro-ctl intro-mute" aria-label="???脤">&#x1F50F;</button>
+  <button id="intro-skip" class="intro-ctl intro-skip">頝喲?? &gt;&gt;</button>
+</div>
 
   <!-- 共用向量圖騰 -->
   <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
@@ -698,7 +709,41 @@
     </section>
 
     <!-- 第三章：閱讀服務 -->
-    <section class="chapter services-section" id="services" aria-labelledby="services-title" data-section>
+      <!-- ?踹镼踹?扎撠惇?? -->
+  <section id="oracle" class="oracle-section" aria-label="?踹镼踹?撅砍???>
+    <div class="oracle-inner">
+      <p class="eyebrow">Akasha Oracle&#12539;撠惇??</p>
+      <h2 class="oracle-title">暺?銝?&#12539;??雿??踹镼蹂???/h2>
+      <p class="oracle-lead">隞亦換敺格??詻?蝬??晞?蝢?嚗??銝?????????∟正鞈?摨怒?br>??雿??劓嚗??誑隤雓膩雿?瘚僑?楠隞賬?璆剖蝷?瘜?銝阡???換敺桃??∴?蝯血?芯??遣霅啗??孵???/p>
+      <form id="oracle-form" class="oracle-form" autocomplete="off">
+        <label class="oracle-field"><span>憪?</span><input id="of-name" type="text" maxlength="16" placeholder="雿?蝔勗???? required></label>
+        <label class="oracle-field"><span>?箇?撟湔???/span><input id="of-date" type="date" min="1900-01-01" max="2026-12-31" required></label>
+        <label class="oracle-field"><span>?箇???/span><input id="of-place" type="text" maxlength="30" placeholder="靘?嚗????></label>
+        <label class="oracle-field"><span>?箇??劓</span><select id="of-hour"></select></label>
+        <button type="submit" class="oracle-submit">暺??賜?&#12539;????</button>
+      </form>
+      <div id="ritual-overlay" class="ritual-overlay" hidden>
+        <p class="ritual-title">?寧?銝?&#12539;憿?甇訾?</p>
+        <div id="ritual-candles" class="ritual-candles"></div>
+        <p id="ritual-hint" class="ritual-hint">撠??Ｗ?頛銝??除</p>
+        <button id="ritual-skip" class="ritual-skip">頝喲??撘??湔?勗</button>
+      </div>
+      <article id="oracle-result" class="oracle-result" hidden>
+        <h3 class="oracle-result-title">&#10022; 雿??踹镼踹??&#10022;</h3>
+        <p id="r-head" class="oracle-result-head"></p>
+        <div id="r-body" class="oracle-result-body"></div>
+        <div id="r-cards" class="oracle-cards"></div>
+        <p id="r-guide" class="oracle-guide"></p>
+        <div class="oracle-voice-bar">
+          <button id="r-speak" class="oracle-voice-btn">?隤閫??嚗?瘝犖?莎?</button>
+          <button id="r-stop" class="oracle-voice-btn ghost">?迫</button>
+          <button id="r-human-voice" class="oracle-voice-btn gold">?砍??犖蝝??喉?蝝???嚗?/button>
+        </div>
+        <p id="r-human-status" class="oracle-human-status"></p>
+      </article>
+    </div>
+  </section>
+<section class="chapter services-section" id="services" aria-labelledby="services-title" data-section>
       <div class="content-width">
         <div class="services-layout">
           <header class="chapter-heading services-heading" data-reveal data-chapter-title>
@@ -1761,6 +1806,8 @@
   </form>
   <div class="chat-note">站方不定期在線，可即時留言；緊急請註明「急」。</div>
 </div>
+<script src="oracle-data.js"></script>
+<script src="oracle.js"></script>
 <script>
 /* 線上客服對話框（獨立內嵌，與 Three.js 場景解耦；ntfy 中繼，無後端伺服器）*/
 (function () {
