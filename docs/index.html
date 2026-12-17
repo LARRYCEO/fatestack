@@ -1742,5 +1742,24 @@
   </dialog>
 
   <div class="site-toast" role="status" aria-live="polite" aria-atomic="true" data-toast hidden></div>
+<!-- 線上客服對話框 -->
+<button id="chat-fab" class="chat-fab" aria-label="開啟線上客服">
+  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 10h8M8 13.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+  <span class="chat-fab-label">線上客服</span>
+</button>
+<div id="chat-panel" class="chat-panel" role="dialog" aria-label="阿卡西之眼線上客服" hidden>
+  <header class="chat-head">
+    <div class="chat-title">阿卡西之眼｜線上客服</div>
+    <div class="chat-status"><span class="chat-dot" id="chat-dot"></span><span id="chat-status-text">連線中…</span></div>
+    <button id="chat-close" class="chat-close" aria-label="關閉">✕</button>
+  </header>
+  <div id="chat-log" class="chat-log"></div>
+  <form id="chat-form" class="chat-form">
+    <input id="chat-name" type="text" maxlength="16" placeholder="稱呼（選填）" autocomplete="off">
+    <input id="chat-input" type="text" maxlength="300" placeholder="輸入訊息…" autocomplete="off" required>
+    <button type="submit" class="chat-send">送出</button>
+  </form>
+  <div class="chat-note">站方不定期在線，可即時留言；緊急請註明「急」。</div>
+</div>
 </body>
 </html>
