@@ -1944,5 +1944,45 @@
   setInterval(function () { if (!panel.hidden) poll(false); }, 6000);
 })();
 </script>
+<script>
+/* 防護封鎖偵測：核心被擋時給使用者明確指引 */
+(function(){
+  function warn(txt){
+    var d=document.createElement('div');
+    d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:20000;max-width:92vw;background:#2a0d14;border:2px solid #c0392b;color:#ffd9d9;padding:14px 22px;border-radius:12px;font-size:14px;line-height:1.9;box-shadow:0 10px 40px rgba(0,0,0,.7)';
+    d.innerHTML='<b style="color:#ff9aa8">偵測到瀏覽器防護封鎖本站功能</b><br>'+txt+'<br>請：① 關閉廣告阻擋器後重新整理，或 ② 用無痕視窗開啟，或 ③ 關閉瀏覽器「安全 DNS」。本站需要連線 larryceo.github.io、ntfy.sh、cdn.jsdelivr.net';
+    document.body.appendChild(d);
+  }
+  window.addEventListener('load',function(){
+    setTimeout(function(){
+      try{
+        var a=!!window.AKASHA_ORACLE;
+        fetch('https://ntfy.sh/akasha-guard-probe-7k2',{method:'POST',body:'p'}).catch(function(){ warn('客服訊息送不出去（ntfy.sh 被封）——你講話我收不到。'); });
+        if(!a){ warn('占卜引擎沒載入——算命與每日一籤無法運作。'); }
+      }catch(e){}
+    },2500);
+  });
+})();
+</script>
+<script>
+/* 防護封鎖偵測：核心被擋時給使用者明確指引 */
+(function(){
+  function warn(txt){
+    var d=document.createElement('div');
+    d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:20000;max-width:92vw;background:#2a0d14;border:2px solid #c0392b;color:#ffd9d9;padding:14px 22px;border-radius:12px;font-size:14px;line-height:1.9;box-shadow:0 10px 40px rgba(0,0,0,.7)';
+    d.innerHTML='<b style="color:#ff9aa8">偵測到瀏覽器防護封鎖本站功能</b><br>'+txt+'<br>請：① 關閉廣告阻擋器後重新整理，或 ② 用無痕視窗開啟，或 ③ 關閉瀏覽器「安全 DNS」。本站需要連線 larryceo.github.io、ntfy.sh、cdn.jsdelivr.net';
+    document.body.appendChild(d);
+  }
+  window.addEventListener('load',function(){
+    setTimeout(function(){
+      try{
+        var a=!!window.AKASHA_ORACLE;
+        fetch('https://ntfy.sh/akasha-guard-probe-7k2',{method:'POST',body:'p'}).catch(function(){ warn('客服訊息送不出去（ntfy.sh 被封）——你講話我收不到。'); });
+        if(!a){ warn('占卜引擎沒載入——算命與每日一籤無法運作。'); }
+      }catch(e){}
+    },2500);
+  });
+})();
+</script>
 </body>
 </html>

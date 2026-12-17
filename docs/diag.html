@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阿卡西之眼・連線診斷</title>
+<style>
+body{background:#0a0810;color:#e8dcc2;font-family:"Noto Serif TC",serif;padding:40px 20px;max-width:760px;margin:0 auto;line-height:1.9}
+h1{font-size:24px;letter-spacing:.2em;color:#e8c47c}
+.item{border:1px solid #444;border-radius:10px;padding:14px 18px;margin:14px 0;font-size:15px}
+.ok{border-color:#3a7d44;color:#9fe0a8}
+.bad{border-color:#8e1b2c;color:#ff9aa8}
+b{display:block;font-size:13px;letter-spacing:.15em;color:#9c8f7a;margin-bottom:4px}
+.tip{margin-top:26px;padding:16px 20px;border:1px dashed #8e6b2f;border-radius:10px;color:#d9c69b;font-size:14px}
+code{background:#1c1626;padding:2px 8px;border-radius:6px}
+</style>
+</head>
+<body>
+<h1>✦ 阿卡西之眼・連線診斷</h1>
+<p>這一頁會逐項檢查你的瀏覽器能不能使用本站功能。<b style="display:inline">請把每一格的结果念給我（或截圖）</b>。</p>
+
+<div class="item" id="s0"><b>0. 基本載入</b><span id="r0">測試中…</span></div>
+<div class="item" id="s1"><b>1. 本站腳本（占卜引擎）</b><span id="r1">測試中…</span></div>
+<div class="item" id="s2"><b>2. 本站功能腳本（客服/命盤/每日一籤）</b><span id="r2">測試中…</span></div>
+<div class="item" id="s3"><b>3. 訊息中繼（線上客服用）</b><span id="r3">測試中…</span></div>
+<div class="item" id="s4"><b>4. 3D 素材庫（開場與月亮場景用）</b><span id="r4">測試中…</span></div>
+<div class="item" id="s5"><b>5. 你的瀏覽器資訊</b><span id="r5">…</span></div>
+
+<div class="tip" id="tip" hidden>
+<b>偵測到封鎖！</b>你的瀏覽器（或廣告阻擋器/安全 DNS）封鎖了本站需要的連線。<br>
+請依序試：① 網址列左邊圖示 → 關閉「廣告封鎖/追蹤防護」→ 重新整理　② 換 Chrome/Edge 的<b>無痕視窗</b>開本站　③ 關掉瀏覽器「安全 DNS」設定（設定→隱私權→使用安全 DNS→關閉）<br>
+本站需要的網域：<code>larryceo.github.io</code>（本站）、<code>ntfy.sh</code>（客服訊息）、<code>cdn.jsdelivr.net</code>（3D 場景）
+</div>
+
+<script src="oracle-data.js"></script>
+<script src="oracle.js"></script>
+<script src="daily.js"></script>
+<script>
+function set(i, ok, txt) {
+  var el = document.getElementById('r' + i), box = document.getElementById('s' + i);
+  el.textContent = txt;
+  box.classList.add(ok ? 'ok' : 'bad');
+  if (!ok) document.getElementById('tip').hidden = false;
+}
+set(0, true, 'PASS － 你能看到這頁，基本連線 OK');
+set(1, !!window.AKASHA_ORACLE, window.AKASHA_ORACLE ? 'PASS － 占卜引擎已載入（能算命）' : 'FAIL － 占卜引擎被擋（所以「什麼都沒有」）');
+var chatOk = !!(document.getElementById('chat-fab') && document.getElementById('oracle-form') && document.getElementById('d-draw'));
+set(2, chatOk, chatOk ? 'PASS － 客服窗・命盤表單・每日一籤元件都在' : 'FAIL － 功能元件沒初始化');
+fetch('https://ntfy.sh/akasha-diag-probe-9k2', { method: 'POST', body: 'probe', cache: 'no-store' })
+  .then(function () { set(3, true, 'PASS － 客服訊息送得出去（會即時到我這）'); })
+  .catch(function () { set(3, false, 'FAIL － ntfy.sh 被封鎖（客服訊息送不出去＝沒人回你）'); });
+fetch('https://cdn.jsdelivr.net/npm/three@0.160.0/package.json', { cache: 'no-store' })
+  .then(function (r) { set(4, r.ok, r.ok ? 'PASS － 3D 素材庫可連（月亮場景正常）' : 'FAIL － 素材庫被擋（3D 場景出不來）'); })
+  .catch(function () { set(4, false, 'FAIL － cdn.jsdelivr.net 被封鎖（3D 場景出不來）'); });
+document.getElementById('r5').textContent = navigator.userAgent + '｜螢幕 ' + screen.width + 'x' + screen.height;
+</script>
+</body>
+</html>
+ set(4, false, 'FAIL － cdn.jsdelivr.net 被封鎖（3D 場景出不來）'); });
+document.getElementById('r5').textContent = navigator.userAgent + '｜螢幕 ' + screen.width + 'x' + screen.height;
+</script>
+</body>
+</html>
