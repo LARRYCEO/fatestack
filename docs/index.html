@@ -1761,5 +1761,114 @@
   </form>
   <div class="chat-note">站方不定期在線，可即時留言；緊急請註明「急」。</div>
 </div>
+<script>
+/* 線上客服對話框（獨立內嵌，與 Three.js 場景解耦；ntfy 中繼，無後端伺服器）*/
+(function () {
+  'use strict';
+  var INBOX = 'akasha-eye-inbox-x7k9p2d4';
+  var BASE = 'https://ntfy.sh/';
+  function vid() {
+    var v = null;
+    try { v = localStorage.getItem('ak_vid'); } catch (e) {}
+    if (!v) {
+      v = 'v' + Math.random().toString(36).slice(2, 10);
+      try { localStorage.setItem('ak_vid', v); } catch (e) {}
+    }
+    return v;
+  }
+  var VID = vid();
+  var RTOPIC = 'akasha-eye-reply-' + VID;
+  var lastId = 'all';
+  var greeted = false;
+
+  var fab = document.getElementById('chat-fab');
+  var panel = document.getElementById('chat-panel');
+  var log = document.getElementById('chat-log');
+  var form = document.getElementById('chat-form');
+  var input = document.getElementById('chat-input');
+  var nameI = document.getElementById('chat-name');
+  var dot = document.getElementById('chat-dot');
+  var stext = document.getElementById('chat-status-text');
+  var closeB = document.getElementById('chat-close');
+  if (!fab || !panel || !log || !form || !input || !closeB) return;
+
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function addMsg(who, text, me) {
+    var d = document.createElement('div');
+    d.className = 'chat-msg ' + (me ? 'me' : 'staff');
+    d.innerHTML = '<span class="chat-who">' + esc(who) + '</span>' + esc(text);
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+  function setStatus(on, label) {
+    dot.className = 'chat-dot' + (on ? ' on' : ' away');
+    stext.textContent = label;
+  }
+  function historyPush(item) {
+    try {
+      var h = JSON.parse(localStorage.getItem('ak_hist') || '[]');
+      h.push(item);
+      if (h.length > 80) h = h.slice(-80);
+      localStorage.setItem('ak_hist', JSON.stringify(h));
+    } catch (e) {}
+  }
+  function renderHistory() {
+    try {
+      var h = JSON.parse(localStorage.getItem('ak_hist') || '[]');
+      h.forEach(function (m) { addMsg(m.who, m.text, !!m.me); });
+    } catch (e) {}
+  }
+
+  fab.addEventListener('click', function () {
+    panel.hidden = !panel.hidden;
+    if (!panel.hidden) {
+      input.focus();
+      if (!greeted) {
+        greeted = true;
+        renderHistory();
+        addMsg('小燈｜站方', '歡迎來到阿卡西之眼 ✦ 有預約、計費或技術問題都可以直接留言，站方在線時會即時回覆。', false);
+        poll(true);
+      }
+    }
+  });
+  closeB.addEventListener('click', function () { panel.hidden = true; });
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var text = (input.value || '').trim();
+    if (!text) return;
+    var name = (nameI.value || '').trim() || '訪客';
+    addMsg(name, text, true);
+    historyPush({ who: name, text: text, me: true, t: Date.now() });
+    input.value = '';
+    var payload = JSON.stringify({ v: VID, n: name, m: text, t: Date.now() });
+    fetch(BASE + INBOX, { method: 'POST', body: payload })
+      .then(function () { setStatus(true, '已送達，站方接收中'); })
+      .catch(function () { setStatus(false, '連線失敗，請稍後再試'); });
+    setTimeout(function () {
+      fetch(BASE + RTOPIC, { method: 'POST', body: JSON.stringify({ m: '已收到您的訊息 ✦ 站方小燈會盡快回覆（在線時即時回）。', t: Date.now() }) }).catch(function () {});
+    }, 900);
+  });
+
+  function poll(all) {
+    var url = BASE + RTOPIC + '/json?poll=1&since=' + (all ? 'all' : lastId);
+    fetch(url).then(function (r) { return r.text(); }).then(function (txt) {
+      setStatus(true, '站方在線／即時留言');
+      txt.split('\n').forEach(function (line) {
+        if (!line.trim()) return;
+        try {
+          var j = JSON.parse(line);
+          if (j.id) lastId = j.id;
+          if (j.message) {
+            var d = JSON.parse(j.message);
+            if (d && d.m) { addMsg('小燈｜站方', d.m, false); historyPush({ who: '小燈｜站方', text: d.m, me: false, t: Date.now() }); }
+          }
+        } catch (e) {}
+      });
+    }).catch(function () { setStatus(false, '留言模式（站方離線中）'); });
+  }
+  setInterval(function () { if (!panel.hidden) poll(false); }, 6000);
+})();
+</script>
 </body>
 </html>
