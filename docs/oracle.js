@@ -86,6 +86,7 @@
     if (!name || !dateV) { form.classList.add('oracle-shake'); setTimeout(function () { form.classList.remove('oracle-shake'); }, 600); return; }
     var parts = dateV.split('-').map(Number);
     current = { name: name, y: parts[0], m: parts[1], d: parts[2], place: place, hour: hour };
+    try { localStorage.setItem('ak_birth', JSON.stringify({ y: parts[0], m: parts[1], d: parts[2] })); } catch (e) {}
     startRitual();
   });
 

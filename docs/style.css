@@ -1193,3 +1193,27 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .oracle-voice-btn.ghost{background:transparent;border-color:rgba(255,255,255,.18);color:#9c8f7a}
 .oracle-voice-btn.gold{background:linear-gradient(160deg,#d4a24e,#7a5a1c);color:#140d04;font-weight:700;border-color:transparent}
 .oracle-human-status{text-align:center;font-size:12px;color:#8d7f66;letter-spacing:.12em;margin-top:14px;min-height:16px}
+/* ===== 每日一籤・梅花易數 ===== */
+.daily-section{position:relative;padding:90px 24px 100px;background:radial-gradient(900px 420px at 50% 0%,rgba(212,162,78,.08),transparent 65%),linear-gradient(180deg,#07060a,#0b0810 60%)}
+.daily-inner{max-width:860px;margin:0 auto;text-align:center}
+.daily-title{font-family:"Noto Serif TC",serif;font-size:clamp(26px,3.8vw,40px);letter-spacing:.2em;color:#f0e2c0;margin:14px 0 14px;text-shadow:0 0 24px rgba(212,162,78,.32)}
+.daily-lead{color:#a8987a;line-height:2;letter-spacing:.08em;font-size:14px;margin:0 auto 36px}
+.daily-board{position:relative;border:1px solid rgba(212,162,78,.4);border-radius:20px;background:linear-gradient(180deg,rgba(212,162,78,.05),rgba(0,0,0,.3));padding:clamp(28px,4vw,48px);box-shadow:0 20px 70px rgba(0,0,0,.5)}
+.daily-idle{display:flex;flex-direction:column;align-items:center;gap:20px}
+.daily-draw{width:min(320px,80%);padding:20px 10px;border-radius:999px;border:1px solid rgba(212,162,78,.85);background:radial-gradient(circle at 50% 30%,rgba(212,162,78,.25),transparent 70%),linear-gradient(160deg,#1a130a,#0a0705);color:#ecd9ac;font-size:19px;letter-spacing:.5em;text-indent:.5em;cursor:pointer;transition:all .3s;font-family:"Noto Serif TC",serif}
+.daily-draw:hover{box-shadow:0 0 34px rgba(212,162,78,.35);transform:translateY(-2px)}
+.daily-idle-note{font-size:12px;color:#7d7261;letter-spacing:.22em}
+.daily-result{display:flex;flex-direction:column;gap:18px;animation:cardIn .7s ease both}
+.daily-hex-name{font-family:"Noto Serif TC",serif;font-size:clamp(26px,4vw,40px);letter-spacing:.14em;color:#f0e2c0;text-shadow:0 0 26px rgba(212,162,78,.4)}
+.daily-hex-sub{font-size:12.5px;color:#8d7f66;letter-spacing:.14em;margin-top:10px;line-height:1.9}
+.daily-lines{display:flex;flex-direction:column;gap:7px;align-items:center;margin:8px 0}
+.dline{font-family:monospace;font-size:21px;letter-spacing:2px;color:#d8c69b}
+.dline.move{color:#ffdf9e;text-shadow:0 0 14px rgba(255,200,90,.8)}
+.dline.move::after{content:" ◄ 動";font-size:11px;letter-spacing:.2em;color:#e8c47c;font-family:inherit}
+.daily-text{color:#cfc2a4;line-height:2.05;letter-spacing:.05em;font-size:14.5px;text-align:left}
+.daily-watch{text-align:center;color:#e8c47c;font-size:14px;letter-spacing:.1em;border-top:1px dashed rgba(212,162,78,.3);padding-top:16px}
+.daily-master{text-align:center;color:#9c8f7a;font-size:12.5px;line-height:1.9;letter-spacing:.06em}
+.daily-revisit{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin:0 auto 26px;padding:14px 20px;border:1px solid rgba(142,27,44,.55);border-radius:14px;background:rgba(142,27,44,.14);max-width:640px}
+.daily-revisit-q{color:#f0d9c8;font-size:13.5px;letter-spacing:.08em}
+.daily-revisit-b{border-radius:999px;padding:8px 20px;font-size:13px;letter-spacing:.14em;cursor:pointer;border:1px solid rgba(212,162,78,.7);background:rgba(212,162,78,.14);color:#ecd9ac}
+.daily-revisit-b:hover{background:rgba(212,162,78,.3)}

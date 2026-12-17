@@ -15,7 +15,7 @@
   <meta property="og:site_name" content="阿卡西之眼 Akasha Eye">
   <meta property="og:title" content="阿卡西之眼｜夜裡的靈魂閱讀館">
   <meta property="og:description" content="與執筆人對話，閱讀你的靈魂記錄。">
-  <meta property="og:image" content="assets/moon_library_v1.png">
+  <meta property="og:image" content="assets/moon_library_v1.jpg">
   <meta property="og:image:alt" content="銀白滿月下的阿卡西圖書館，燭火與發光書卷懸浮於夜色中。">
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2307060a'/%3E%3Cg fill='none' stroke='%23e8c37a' stroke-width='1.7'%3E%3Cpath d='M5 32Q32 5 59 32Q32 59 5 32Z'/%3E%3Ccircle cx='32' cy='32' r='11'/%3E%3Cpath d='M32 4V17M32 47V60M12 12L20 20M52 12L44 20'/%3E%3C/g%3E%3Cpath d='M32 23L34 30L41 32L34 34L32 41L30 34L23 32L30 30Z' fill='%23e8c37a'/%3E%3C/svg%3E">
@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="preload" href="assets/moon_library_v1.png" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/moon_library_v1.jpg" as="image" fetchpriority="high">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600&amp;family=Noto+Serif+TC:wght@300;400;500;600;700&amp;display=swap">
   <link rel="stylesheet" href="style.css">
 
@@ -46,8 +46,8 @@
   <a class="skip-link" href="#main-content">跳至主要內容</a>
 <!-- ??餃蔣嚗???瘝絡撘?撠?-->
 <div id="intro-overlay" class="intro-overlay" aria-hidden="false">
-  <video id="intro-a" class="intro-video" src="assets/intro-a.mp4" muted playsinline preload="auto"></video>
-  <video id="intro-b" class="intro-video" src="assets/intro-b.mp4" muted playsinline preload="auto" hidden></video>
+  <video id="intro-a" class="intro-video" src="assets/intro-a.mp4" muted playsinline preload="none"></video>
+  <video id="intro-b" class="intro-video" src="assets/intro-b.mp4" muted playsinline preload="none" hidden></video>
   <div id="intro-card" class="intro-card">
     <div class="intro-card-title">?踹镼蹂???/div>
     <div class="intro-card-sub">隞亦換敺格??詻???餃??晞憛?嚗??銝???????</div>
@@ -325,7 +325,7 @@
         <div class="hero-backdrop" data-hero-parallax>
           <img
             class="hero-image"
-            src="assets/moon_library_v1.png"
+            src="assets/moon_library_v1.jpg"
             alt=""
             fetchpriority="high"
             decoding="async"
@@ -605,7 +605,7 @@
           <article class="reader-card reader-card--dawn" aria-labelledby="reader-dawn-name" data-reveal style="--reveal-index: 0">
             <div class="reader-portrait">
               <img
-                src="assets/lin_dark_v1.png"
+                src="assets/lin_dark_v1.jpg"
                 alt="白髮執筆人允曉身著黑紅織金長袍，手持散發金光的書卷，身後映著血色滿月。"
                 loading="lazy"
                 decoding="async"
@@ -657,7 +657,7 @@
           <article class="reader-card reader-card--ink" aria-labelledby="reader-ink-name" data-reveal style="--reveal-index: 1">
             <div class="reader-portrait">
               <img
-                src="assets/yunchu_dark_v1.png"
+                src="assets/yunchu_dark_v1.jpg"
                 alt="黑髮執筆人璘身著黑衣金飾，在紅線與鏡面之間執起羽毛筆，筆尖滴落金墨。"
                 loading="lazy"
                 decoding="async"
@@ -710,7 +710,32 @@
 
     <!-- 第三章：閱讀服務 -->
       <!-- ?踹镼踹?扎撠惇?? -->
-  <section id="oracle" class="oracle-section" aria-label="?踹镼踹?撅砍???>
+  <!-- 每日一籤・梅花易數時間起卦 -->
+<section id="daily" class="daily-section" aria-label="每日一籤">
+  <div class="daily-inner">
+    <p class="eyebrow">Plum Blossom Oracle&#12539;每日一籤</p>
+    <h2 class="daily-title">每日一籤&#12539;梅花易數</h2>
+    <p class="daily-lead">你伸手的那一刻，也是命運的一部分——幾點抽籤，動爻就落在幾點；同一日，十二時辰十二種變卦。</p>
+    <div id="daily-revisit" class="daily-revisit" hidden></div>
+    <div class="daily-board">
+      <div id="daily-result" class="daily-result" hidden>
+        <div class="daily-hex">
+          <div class="daily-hex-name" id="d-name"></div>
+          <div class="daily-hex-sub" id="d-sub"></div>
+        </div>
+        <div class="daily-lines" id="d-lines"></div>
+        <p class="daily-text" id="d-text"></p>
+        <p class="daily-watch" id="d-watch"></p>
+        <p class="daily-master" id="d-master"></p>
+      </div>
+      <div id="daily-idle" class="daily-idle">
+        <button id="d-draw" class="daily-draw">伸 手 抽 籤</button>
+        <p class="daily-idle-note">以當下年月日時起卦&#12539;時不同則卦不同&#12539;每日可抽</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="oracle" class="oracle-section" aria-label="?踹镼踹?撅砍???>
     <div class="oracle-inner">
       <p class="eyebrow">Akasha Oracle&#12539;撠惇??</p>
       <h2 class="oracle-title">暺?銝?&#12539;??雿??踹镼蹂???/h2>
@@ -1487,7 +1512,7 @@
     <section class="epilogue" aria-labelledby="epilogue-title">
       <div class="epilogue-background" aria-hidden="true">
         <img
-          src="assets/moon_library_v1.png"
+          src="assets/moon_library_v1.jpg"
           alt=""
           loading="lazy"
           decoding="async"
@@ -1638,7 +1663,7 @@
             <label class="booking-reader">
               <input type="radio" name="reader" value="允曉" required>
               <span class="booking-reader-content">
-                <img src="assets/lin_dark_v1.png" alt="" loading="lazy" decoding="async">
+                <img src="assets/lin_dark_v1.jpg" alt="" loading="lazy" decoding="async">
                 <span>允曉</span>
                 <svg width="16" height="16" aria-hidden="true"><use href="#icon-check"></use></svg>
               </span>
@@ -1646,7 +1671,7 @@
             <label class="booking-reader">
               <input type="radio" name="reader" value="璘" required>
               <span class="booking-reader-content">
-                <img src="assets/yunchu_dark_v1.png" alt="" loading="lazy" decoding="async">
+                <img src="assets/yunchu_dark_v1.jpg" alt="" loading="lazy" decoding="async">
                 <span>璘</span>
                 <svg width="16" height="16" aria-hidden="true"><use href="#icon-check"></use></svg>
               </span>
@@ -1806,8 +1831,10 @@
   </form>
   <div class="chat-note">站方不定期在線，可即時留言；緊急請註明「急」。</div>
 </div>
+<script src="vendor/lunar.js"></script>
 <script src="oracle-data.js"></script>
 <script src="oracle.js"></script>
+<script src="daily.js"></script>
 <script>
 /* 線上客服對話框（獨立內嵌，與 Three.js 場景解耦；ntfy 中繼，無後端伺服器）*/
 (function () {
