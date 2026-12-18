@@ -208,6 +208,15 @@
         </g>
       </symbol>
 
+      <symbol id="icon-flame" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M32 4C36 18 48 22 44 36C41 46 36 50 32 52C28 50 23 46 20 36C16 22 28 18 32 4Z"/>
+          <path d="M32 22C34 30 40 32 38 40C36 45 33 46 32 47C31 46 28 45 26 40C24 32 30 30 32 22Z"/>
+          <path d="M18 52C22 55 27 57 32 57C37 57 42 55 46 52"/>
+          <path d="M10 12L14 16M50 12L46 16M32 2V8"/>
+        </g>
+      </symbol>
+
       <symbol id="icon-candle" viewBox="0 0 48 88">
         <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
           <path d="M24 29V36M16 36Q20 33 24 36T32 36V69H16ZM16 43Q20 40 21 45T25 45V37M30 43V48" stroke-width="1.1"/>
@@ -1211,6 +1220,52 @@
             data-pricing-panel="single"
           >
             <div class="pricing-grid">
+              <!-- 首推體驗 -->
+              <article class="price-card price-card--trial" data-tilt data-plan="首推體驗" data-minutes="3" data-price="49">
+                <div class="price-card-surface">
+                  <div class="price-card-shine" aria-hidden="true"></div>
+                  <div class="price-card-frame" aria-hidden="true"></div>
+                  <div class="price-badge price-badge--trial">
+                    <svg width="11" height="11" aria-hidden="true"><use href="#icon-star"></use></svg>
+                    <span>首推體驗</span>
+                    <svg width="11" height="11" aria-hidden="true"><use href="#icon-star"></use></svg>
+                  </div>
+
+                  <div class="price-card-top">
+                    <svg class="price-emblem" width="54" height="54" aria-hidden="true"><use href="#icon-flame"></use></svg>
+                    <span class="price-card-index" lang="en">TRIAL 00</span>
+                  </div>
+
+                  <h3 class="price-name">首推體驗</h3>
+                  <p class="price-tagline">第一次來？用一杯咖啡的價格，點第一盞燈。</p>
+
+                  <div class="price-value">
+                    <span class="price-currency">NT$</span>
+                    <span class="price-amount">49</span>
+                    <span class="price-unit">／次</span>
+                  </div>
+
+                  <div class="price-duration">
+                    <span class="price-duration-line" aria-hidden="true"></span>
+                    <span><strong>3</strong> 分鐘語音閱讀</span>
+                    <span class="price-duration-line" aria-hidden="true"></span>
+                  </div>
+
+                  <ul class="price-features">
+                    <li><svg width="17" height="17" aria-hidden="true"><use href="#icon-check"></use></svg>初次體驗專屬</li>
+                    <li><svg width="17" height="17" aria-hidden="true"><use href="#icon-check"></use></svg>一對一語音對話</li>
+                    <li><svg width="17" height="17" aria-hidden="true"><use href="#icon-check"></use></svg>感受執筆人閱讀方式</li>
+                    <li class="price-feature-special"><svg width="17" height="17" aria-hidden="true"><use href="#icon-star"></use></svg><strong>可現場升級折抵</strong></li>
+                  </ul>
+
+                  <button class="button button--gold price-button" type="button" data-choose-plan="首推體驗">
+                    <span class="button-glow" aria-hidden="true"></span>
+                    <span>開始體驗</span>
+                    <svg width="29" height="15" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+                  </button>
+                </div>
+              </article>
+
               <article class="price-card" data-tilt data-plan="靈光一現" data-minutes="10" data-price="299">
                 <div class="price-card-surface">
                   <div class="price-card-shine" aria-hidden="true"></div>
@@ -1229,6 +1284,8 @@
                     <span class="price-amount">299</span>
                     <span class="price-unit">／次</span>
                   </div>
+
+                  <div class="price-original">首購體驗價 NT$199</div>
 
                   <div class="price-duration">
                     <span class="price-duration-line" aria-hidden="true"></span>
@@ -1273,6 +1330,8 @@
                     <span class="price-amount">699</span>
                     <span class="price-unit">／次</span>
                   </div>
+
+                  <div class="price-original">首購體驗價 NT$499</div>
 
                   <div class="price-duration">
                     <span class="price-duration-line" aria-hidden="true"></span>
