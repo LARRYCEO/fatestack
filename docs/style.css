@@ -1213,6 +1213,16 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .oracle-field input,.oracle-field select{background:rgba(255,255,255,.045);border:1px solid rgba(212,162,78,.38);border-radius:10px;padding:12px 14px;color:#f0e6d2;font-size:15px;outline:none;transition:border-color .25s}
 .oracle-field input:focus,.oracle-field select:focus{border-color:rgba(212,162,78,.9);box-shadow:0 0 16px rgba(212,162,78,.18)}
 .oracle-field select option{background:#0d0a10;color:#e8dcc2}
+.oracle-field-full{grid-column:1 / -1}
+.voice-row{display:flex;gap:10px;align-items:stretch}
+#of-question{flex:1;resize:vertical;min-height:52px;background:rgba(20,12,8,.7);border:1px solid #6b4a26;color:#e8d9b8;border-radius:8px;padding:10px 12px;font-family:inherit;font-size:15px}
+#of-question:focus{outline:none;border-color:#b8893a;box-shadow:0 0 12px rgba(184,137,58,.35)}
+.voice-btn{width:52px;min-height:52px;border-radius:50%;border:1px solid #b8893a;background:radial-gradient(circle at 35% 30%,#3a1f14,#1a0e08);font-size:22px;cursor:pointer;transition:box-shadow .25s,transform .15s}
+.voice-btn:active{transform:scale(.93)}
+.voice-btn.listening{box-shadow:0 0 0 0 rgba(200,60,40,.55);animation:voicePulse 1.2s ease-out infinite;border-color:#c83c28}
+@keyframes voicePulse{0%{box-shadow:0 0 0 0 rgba(200,60,40,.55)}100%{box-shadow:0 0 0 18px rgba(200,60,40,0)}}
+.voice-status{margin:6px 2px 0;font-size:13px;color:#c8a55a;letter-spacing:.03em}
+.oracle-result-body .oracle-question{color:#c8a55a;border-left:3px solid #b8893a;padding-left:12px;font-style:italic}
 .oracle-submit{grid-column:1/-1;justify-self:center;margin-top:10px;padding:15px 52px;border-radius:999px;border:1px solid rgba(212,162,78,.8);background:linear-gradient(160deg,#d4a24e,#7a5a1c);color:#140d04;font-size:16px;font-weight:700;letter-spacing:.24em;cursor:pointer;box-shadow:0 8px 30px rgba(212,162,78,.25);transition:transform .25s,box-shadow .25s}
 .oracle-submit:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(212,162,78,.4)}
 .oracle-form.oracle-shake{animation:oracleShake .5s}

@@ -216,10 +216,11 @@
     var name = (document.getElementById('of-name').value || '').trim();
     var dateV = document.getElementById('of-date').value;
     var place = (document.getElementById('of-place').value || '').trim();
+    var question = document.getElementById('of-question').value.trim();
     var hour = hourSel ? parseInt(hourSel.value, 10) : -1;
     if (!name || !dateV) { form.classList.add('oracle-shake'); setTimeout(function () { form.classList.remove('oracle-shake'); }, 600); return; }
     var parts = dateV.split('-').map(Number);
-    current = { name: name, y: parts[0], m: parts[1], d: parts[2], place: place, hour: hour, gender: gender, orient: orient };
+    current = { name: name, y: parts[0], m: parts[1], d: parts[2], place: place, hour: hour, gender: gender, orient: orient, question: question };
     try { localStorage.setItem('ak_birth', JSON.stringify({ y: parts[0], m: parts[1], d: parts[2] })); } catch (e) {}
     startRitual();
   });
@@ -302,6 +303,12 @@
     window.__ak_report = rep;
     rHead.textContent = rep.head;
     rBody.innerHTML = '';
+    if (current.question) {
+      var questionEl = document.createElement('p');
+      questionEl.className = 'oracle-question';
+      questionEl.textContent = '你的提問・' + current.question;
+      rBody.appendChild(questionEl);
+    }
     [rep.liunian, rep.love, rep.career].forEach(function (txt) {
       var p = document.createElement('p');
       p.textContent = txt;
@@ -349,6 +356,63 @@
   function stopSpeak() { if (window.speechSynthesis) speechSynthesis.cancel(); }
   if (speakBtn) speakBtn.addEventListener('click', function () { if (window.__ak_report) speak(window.__ak_report.tts); });
   if (stopBtn) stopBtn.addEventListener('click', stopSpeak);
+
+  /* ---------- 語音輸入 ---------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var voiceBtn = document.getElementById('voice-btn');
+  var voiceStatus = document.getElementById('voice-status');
+  var questionInput = document.getElementById('of-question');
+  var voiceStatusTimer = null;
+  if (!SR && voiceBtn) voiceBtn.hidden = true;
+  if (SR && voiceBtn && voiceStatus && questionInput) {
+    var rec = new SR();
+    var listening = false;
+    var voiceFailed = false;
+    rec.lang = 'zh-TW';
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.maxAlternatives = 1;
+
+    rec.onstart = function () {
+      listening = true;
+      voiceFailed = false;
+      clearTimeout(voiceStatusTimer);
+      voiceStatus.hidden = true;
+      voiceBtn.classList.add('listening');
+    };
+    rec.onresult = function (e) {
+      var interim = '';
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        var text = e.results[i][0].transcript;
+        if (e.results[i].isFinal) questionInput.value += text;
+        else interim += text;
+      }
+      if (interim) {
+        voiceStatus.textContent = '辨識中：' + interim;
+        voiceStatus.hidden = false;
+      }
+    };
+    rec.onerror = function (e) {
+      var message = e.error;
+      if (e.error === 'not-allowed') message = '麥克風權限被拒，請允許後再試';
+      else if (e.error === 'no-speech') message = '沒聽到聲音，再試一次';
+      else if (e.error === 'network') message = '語音服務連線失敗（iOS Safari 不支援語音輸入，建議用 Chrome）';
+      voiceFailed = true;
+      voiceStatus.textContent = message;
+      voiceStatus.hidden = false;
+      clearTimeout(voiceStatusTimer);
+      voiceStatusTimer = setTimeout(function () { voiceStatus.hidden = true; }, 3000);
+    };
+    rec.onend = function () {
+      listening = false;
+      voiceBtn.classList.remove('listening');
+      if (!voiceFailed) voiceStatus.hidden = true;
+    };
+    voiceBtn.addEventListener('click', function () {
+      if (listening) { rec.stop(); return; }
+      try { rec.start(); } catch (e) {}
+    });
+  }
 
   /* 真人級語音：透過 ntfy 中繼呼叫站方 TTS（約一分鐘） */
   if (humanBtn) humanBtn.addEventListener('click', function () {

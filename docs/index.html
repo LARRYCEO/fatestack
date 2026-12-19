@@ -803,6 +803,14 @@
         <label class="oracle-field"><span>出生時辰</span><select id="of-hour"></select></label>
         <label class="oracle-field"><span>性別</span><select id="of-gender"><option value="女">女</option><option value="男">男</option></select></label>
         <label class="oracle-field"><span>靈魂傾向</span><select id="of-orient"><option value="異性">被異性吸引</option><option value="同性">被同性吸引</option><option value="雙性">兩者皆有可能</option></select></label>
+        <label class="oracle-field oracle-field-full">
+          <span>想問的事（選填・可語音輸入）</span>
+          <div class="voice-row">
+            <textarea id="of-question" rows="2" maxlength="120" placeholder="例如：我今年的事業運如何？"></textarea>
+            <button type="button" id="voice-btn" class="voice-btn" title="語音輸入">🎙</button>
+          </div>
+          <p id="voice-status" class="voice-status" hidden></p>
+        </label>
         <button type="submit" class="oracle-submit">點燈排盤・開始占卜</button>
       </form>
       <div id="ritual-overlay" class="ritual-overlay" hidden>
