@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-Hant-TW" class="no-js">
 <head>
   <meta charset="UTF-8">
@@ -20,11 +20,8 @@
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2307060a'/%3E%3Cg fill='none' stroke='%23e8c37a' stroke-width='1.7'%3E%3Cpath d='M5 32Q32 5 59 32Q32 59 5 32Z'/%3E%3Ccircle cx='32' cy='32' r='11'/%3E%3Cpath d='M32 4V17M32 47V60M12 12L20 20M52 12L44 20'/%3E%3C/g%3E%3Cpath d='M32 23L34 30L41 32L34 34L32 41L30 34L23 32L30 30Z' fill='%23e8c37a'/%3E%3C/svg%3E">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" href="assets/moon_library_v1.jpg" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600&amp;family=Noto+Serif+TC:wght@300;400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="vendor/fonts.css">
   <link rel="stylesheet" href="style.css">
 
   <script>
@@ -34,7 +31,7 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+        "three": "./vendor/three.module.js"
       }
     }
   </script>
@@ -1947,30 +1944,56 @@
 <script src="oracle.js"></script>
 <script src="daily.js"></script>
 <script>
-/* 線上客服：由 Vercel 後端轉送，收信與回信主題不再暴露於公開頁面。 */
+/* 線上客服對話框（獨立內嵌，與 Three.js 場景解耦；ntfy 中繼，無後端伺服器）*/
 (function () {
   'use strict';
-  var API = (window.AKASHA_CHAT_API_BASE || (window.location.hostname === 'larryceo.github.io' ? 'https://www.akasha-eye.com' : '')).replace(/\/$/, '');
+  var INBOX = 'akasha-eye-inbox-x7k9p2d4';
+  var BASE = 'https://ntfy.sh/';
   function vid() {
-    var key = 'ak_vid_v2';
     var v = null;
-    try { v = localStorage.getItem(key); } catch (e) {}
-    if (!/^[a-f0-9]{32}$/.test(v || '')) {
-      var bytes = new Uint8Array(16);
-      if (window.crypto && window.crypto.getRandomValues) {
-        window.crypto.getRandomValues(bytes);
-      } else {
-        for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
-      }
-      v = Array.prototype.map.call(bytes, function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-      try { localStorage.setItem(key, v); } catch (e) {}
+    try { v = localStorage.getItem('ak_vid'); } catch (e) {}
+    if (!v) {
+      v = 'v' + Math.random().toString(36).slice(2, 10);
+      try { localStorage.setItem('ak_vid', v); } catch (e) {}
     }
     return v;
   }
   var VID = vid();
+  var RTOPIC = 'akasha-eye-reply-' + VID;
+  var WHS = 'https://webhook.site/a1524aff-93c7-4e8b-895e-42f1e2f47b84';
+  var whsSeen = {};
+  try { whsSeen = JSON.parse(localStorage.getItem('ak_whs_seen') || '{}'); } catch (e) {}
+  function postInbox(payload) {
+    return fetch(BASE + INBOX, { method: 'POST', body: payload })
+      .then(function () { return true; })
+      .catch(function () {
+        return fetch(WHS, { method: 'POST', body: payload })
+          .then(function () { return true; })
+          .catch(function () { return false; });
+      });
+  }
+  function pollWhs() {
+    return fetch(WHS + '/requests?sorting=newest&per_page=25')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        (j.data || []).forEach(function (row) {
+          if (whsSeen[row.id]) return;
+          whsSeen[row.id] = 1;
+          var d = null; try { d = JSON.parse(row.content); } catch (e) {}
+          if (d && d.to === VID && d.m) {
+            addMsg('小燈｜站方', d.m, false);
+            historyPush({ who: '小燈｜站方', text: d.m, me: false, t: Date.now() });
+          }
+        });
+        try {
+          var ids = Object.keys(whsSeen);
+          if (ids.length > 300) { ids.slice(0, ids.length - 300).forEach(function (k) { delete whsSeen[k]; }); }
+          localStorage.setItem('ak_whs_seen', JSON.stringify(whsSeen));
+        } catch (e) {}
+      }).catch(function () {});
+  }
   var lastId = 'all';
   var greeted = false;
-  var polling = false;
 
   var fab = document.getElementById('chat-fab');
   var panel = document.getElementById('chat-panel');
@@ -2009,16 +2032,6 @@
       h.forEach(function (m) { addMsg(m.who, m.text, !!m.me); });
     } catch (e) {}
   }
-  function postInbox(payload) {
-    return fetch(API + '/api/chat/send', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'omit',
-      body: JSON.stringify(payload)
-    }).then(function (r) {
-      return r.json().then(function (j) { return r.ok && j.ok === true; });
-    }).catch(function () { return false; });
-  }
 
   fab.addEventListener('click', function () {
     panel.hidden = !panel.hidden;
@@ -2028,7 +2041,7 @@
         greeted = true;
         renderHistory();
         addMsg('小燈｜站方', '歡迎來到阿卡西之眼 ✦ 有預約、計費或技術問題都可以直接留言，站方在線時會即時回覆。', false);
-        poll(true);
+        poll(true); pollWhs();
       }
     }
   });
@@ -2037,41 +2050,89 @@
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     var text = (input.value || '').trim();
-    if (!text || text.length > 2000) return;
-    var name = ((nameI.value || '').trim() || '訪客').slice(0, 40);
+    if (!text) return;
+    var name = (nameI.value || '').trim() || '訪客';
     addMsg(name, text, true);
     historyPush({ who: name, text: text, me: true, t: Date.now() });
     input.value = '';
-    setStatus(false, '訊息傳送中…');
-    postInbox({ v: VID, n: name, m: text })
+    var payload = JSON.stringify({ v: VID, n: name, m: text, t: Date.now() });
+    postInbox(payload)
       .then(function (ok) { setStatus(ok, ok ? '已送達，站方接收中' : '連線失敗，請稍後再試'); });
+    setTimeout(function () {
+      fetch(BASE + RTOPIC, { method: 'POST', body: JSON.stringify({ m: '已收到您的訊息 ✦ 站方小燈會盡快回覆（在線時即時回）。', t: Date.now() }) }).catch(function () {});
+    }, 900);
   });
 
   function poll(all) {
-    if (polling) return;
-    polling = true;
-    var since = all ? 'all' : lastId;
-    fetch(API + '/api/chat/messages?v=' + VID + '&since=' + encodeURIComponent(since), { credentials: 'omit' })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (!j.ok) throw new Error('poll failed');
-        setStatus(true, '站方在線／即時留言');
-        (j.messages || []).forEach(function (message) {
-          if (message.id) lastId = message.id;
-          if (message.m) {
-            var who = message.a === 'linda' ? 'Linda｜阿卡西之眼專屬客服' : '小燈｜站方';
-            addMsg(who, message.m, false);
-            historyPush({ who: who, text: message.m, me: false, t: Date.now() });
+    var url = BASE + RTOPIC + '/json?poll=1&since=' + (all ? 'all' : lastId);
+    fetch(url).then(function (r) { return r.text(); }).then(function (txt) {
+      setStatus(true, '站方在線／即時留言');
+      txt.split('\n').forEach(function (line) {
+        if (!line.trim()) return;
+        try {
+          var j = JSON.parse(line);
+          if (j.id) lastId = j.id;
+          if (j.message) {
+            var d = JSON.parse(j.message);
+            if (d && d.m) { addMsg('小燈｜站方', d.m, false); historyPush({ who: '小燈｜站方', text: d.m, me: false, t: Date.now() }); }
           }
-        });
-        polling = false;
-      })
-      .catch(function () {
-        polling = false;
-        setStatus(false, '留言模式（站方離線中）');
+        } catch (e) {}
       });
+    }).catch(function () { setStatus(false, '留言模式（站方離線中）'); });
   }
-  setInterval(function () { if (!panel.hidden) poll(false); }, 6000);
+  setInterval(function () { if (!panel.hidden) { poll(false); pollWhs(); } }, 6000);
+})();
+</script>
+<script>
+/* 防護封鎖分項診斷 v2 */
+(function(){
+  var W='https://webhook.site/a1524aff-93c7-4e8b-895e-42f1e2f47b84';
+  function line(ok,name,detail){return '<div style="margin:3px 0">'+(ok?'✅':'❌')+' '+name+(detail?' <span style="opacity:.8;font-size:12px">'+detail+'</span>':'')+'</div>';}
+  function probe(url,opt){return fetch(url,opt).then(function(){return true;}).catch(function(e){return String(e);});}
+  window.addEventListener('load',function(){setTimeout(function(){
+    var oracleOk=!!window.AKASHA_ORACLE;
+    Promise.all([
+      probe('https://ntfy.sh/akasha-guard-x9',{method:'POST',body:'p'}),
+      probe(W,{method:'POST',body:'p'}),
+      probe('https://cdn.jsdelivr.net/npm/three@0.160.0/package.json'),
+      probe('https://api.github.com')
+    ]).then(function(rs){
+      var lines=[
+        line(oracleOk,'占卜引擎（算命、每日一籤）'),
+        line(rs[0]===true,'客服A線 ntfy.sh（收訊息）',rs[0]===true?'':rs[0]),
+        line(rs[1]===true,'客服B線 webhook.site（收+回訊息備用）',rs[1]===true?'':rs[1]),
+        line(rs[2]===true,'3D 素材庫',rs[2]===true?'':rs[2]),
+        line(rs[3]===true,'GitHub 連線',rs[3]===true?'':rs[3])
+      ];
+      var anyBad=!oracleOk||rs.some(function(x){return x!==true;});
+      if(anyBad){
+        var d=document.createElement('div');
+        d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9000;max-width:94vw;background:#2a0d14;border:2px solid #c0392b;color:#ffd9d9;padding:14px 22px;border-radius:12px;font-size:14px;line-height:1.8;box-shadow:0 10px 40px rgba(0,0,0,.7)';
+        d.innerHTML='<b style="color:#ff9aa8">偵測到部分功能被瀏覽器防護封鎖</b>'+lines.join('')+'<div style="margin-top:8px;font-size:13px">解法：關閉廣告阻擋/追蹤防護後重新整理，或改用無痕視窗。本站需要的網域：larryceo.github.io、ntfy.sh、webhook.site、cdn.jsdelivr.net</div>';
+        document.body.appendChild(d);
+      }
+    });
+  },2500);});
+})();
+</script>
+<script>
+/* 防護封鎖偵測：核心被擋時給使用者明確指引 */
+(function(){
+  function warn(txt){
+    var d=document.createElement('div');
+    d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9000;max-width:92vw;background:#2a0d14;border:2px solid #c0392b;color:#ffd9d9;padding:14px 22px;border-radius:12px;font-size:14px;line-height:1.9;box-shadow:0 10px 40px rgba(0,0,0,.7)';
+    d.innerHTML='<b style="color:#ff9aa8">偵測到瀏覽器防護封鎖本站功能</b><br>'+txt+'<br>請：① 關閉廣告阻擋器後重新整理，或 ② 用無痕視窗開啟，或 ③ 關閉瀏覽器「安全 DNS」。本站需要連線 larryceo.github.io、ntfy.sh、cdn.jsdelivr.net';
+    document.body.appendChild(d);
+  }
+  window.addEventListener('load',function(){
+    setTimeout(function(){
+      try{
+        var a=!!window.AKASHA_ORACLE;
+        fetch('https://ntfy.sh/akasha-guard-probe-7k2',{method:'POST',body:'p'}).catch(function(){ warn('客服訊息送不出去（ntfy.sh 被封）——你講話我收不到。'); });
+        if(!a){ warn('占卜引擎沒載入——算命與每日一籤無法運作。'); }
+      }catch(e){}
+    },2500);
+  });
 })();
 </script>
 </body>
