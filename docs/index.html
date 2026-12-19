@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-Hant-TW" class="no-js">
 <head>
   <meta charset="UTF-8">
@@ -44,14 +44,58 @@
 
 <body>
   <a class="skip-link" href="#main-content">跳至主要內容</a>
-<!-- ??餃蔣嚗???瘝絡撘?撠?-->
+<!-- 五段式電影開場：帶領影片 → 心靈之問 ×5 → 靈魂檔案 -->
 <div id="intro-overlay" class="intro-overlay" aria-hidden="false">
-  <video id="intro-a" class="intro-video" src="assets/intro-a.mp4" muted playsinline preload="none"></video>
-  <video id="intro-b" class="intro-video" src="assets/intro-b.mp4" muted playsinline preload="none" hidden></video>
-  <div id="intro-card" class="intro-card">
-    <div class="intro-card-title">?踹镼蹂???/div>
-    <div class="intro-card-sub">隞亦換敺格??詻???餃??晞憛?嚗??銝???????</div>
+  <video id="intro-video" class="intro-video" playsinline preload="none" poster="assets/moon_library_v1.jpg"></video>
+  <div class="intro-grain" aria-hidden="true"></div>
+  <div class="intro-vignette" aria-hidden="true"></div>
+
+  <div id="intro-begin" class="intro-panel intro-begin">
+    <p class="intro-eyebrow">AKASHA EYE・夜裡的靈魂閱讀館</p>
+    <h1 class="intro-logo">阿卡西之眼</h1>
+    <div class="intro-logo-line" aria-hidden="true"></div>
+    <p class="intro-tag">與執筆人對話，閱讀你的靈魂記錄</p>
+    <div class="intro-begin-actions">
+      <button id="intro-enter" class="intro-btn intro-btn-gold" type="button">✦ 進入靈魂圖書館</button>
+      <button id="intro-enter-muted" class="intro-btn intro-btn-ghost" type="button">靜音進入</button>
+    </div>
+    <p class="intro-note">五段帶領影片・五個心靈之問・約一分鐘</p>
   </div>
+
+  <div id="intro-question" class="intro-panel intro-question" hidden>
+    <p class="intro-q-eyebrow" id="intro-q-eyebrow"></p>
+    <h2 class="intro-q-title" id="intro-q-title"></h2>
+    <div class="intro-q-opts" id="intro-q-opts" role="group"></div>
+  </div>
+
+  <div id="intro-profile" class="intro-panel intro-profile" hidden>
+    <p class="intro-eyebrow">SOUL PROFILE・靈魂檔案</p>
+    <h2 class="intro-q-title">翻閱你的命盤之前，<br>執筆人想知道——</h2>
+    <form id="intro-profile-form" class="intro-form" autocomplete="off">
+      <label class="intro-field"><span>出生日期</span><input id="ip-date" type="date" min="1900-01-01" max="2026-12-31" required></label>
+      <label class="intro-field"><span>出生時間</span><select id="ip-hour" required></select></label>
+      <label class="intro-field"><span>出生地點</span><input id="ip-place" type="text" maxlength="30" placeholder="例如：台灣台北"></label>
+      <div class="intro-field"><span>性別</span>
+        <div class="intro-radio" id="ip-gender">
+          <button type="button" class="intro-chip" data-v="女">女</button>
+          <button type="button" class="intro-chip" data-v="男">男</button>
+        </div>
+      </div>
+      <div class="intro-field"><span>靈魂被誰吸引</span>
+        <div class="intro-radio" id="ip-orient">
+          <button type="button" class="intro-chip" data-v="異性">異性</button>
+          <button type="button" class="intro-chip" data-v="同性">同性</button>
+          <button type="button" class="intro-chip" data-v="雙性">兩者皆有可能</button>
+        </div>
+      </div>
+      <button type="submit" class="intro-btn intro-btn-gold intro-form-submit">✦ 翻開我的靈魂記錄</button>
+      <button type="button" id="ip-later" class="intro-btn intro-btn-ghost">稍後再填，直接進入</button>
+    </form>
+  </div>
+
+  <div id="intro-progress" class="intro-progress" hidden></div>
+  <button id="intro-skip" class="intro-ctl intro-skip" type="button">跳過開場 ››</button>
+</div>
   <button id="intro-mute" class="intro-ctl intro-mute" aria-label="???脤">&#x1F50F;</button>
   <button id="intro-skip" class="intro-ctl intro-skip">頝喲?? &gt;&gt;</button>
 </div>
@@ -724,7 +768,7 @@
     </section>
 
     <!-- 第三章：閱讀服務 -->
-      <!-- ?踹镼踹?扎撠惇?? -->
+    <!-- 阿卡西之眼・靈魂占卜儀式 -->
   <!-- 每日一籤・梅花易數時間起卦 -->
 <section id="daily" class="daily-section" aria-label="每日一籤">
   <div class="daily-inner">
@@ -750,34 +794,36 @@
     </div>
   </div>
 </section>
-<section id="oracle" class="oracle-section" aria-label="?踹镼踹?撅砍???>
+  <section id="oracle" class="oracle-section" aria-label="阿卡西之眼・靈魂占卜">
     <div class="oracle-inner">
-      <p class="eyebrow">Akasha Oracle&#12539;撠惇??</p>
-      <h2 class="oracle-title">暺?銝?&#12539;??雿??踹镼蹂???/h2>
-      <p class="oracle-lead">隞亦換敺格??詻?蝬??晞?蝢?嚗??銝?????????∟正鞈?摨怒?br>??雿??劓嚗??誑隤雓膩雿?瘚僑?楠隞賬?璆剖蝷?瘜?銝阡???換敺桃??∴?蝯血?芯??遣霅啗??孵???/p>
+      <p class="eyebrow">Akasha Oracle・靈魂占卜</p>
+      <h2 class="oracle-title">靈魂檔案・為你親排命盤</h2>
+      <p class="oracle-lead">留下你的生辰，阿卡西之眼會為你排定紫微斗數命盤，從流年運勢、情緣走向到事業方位，化為一段專屬解讀；點燈之後，彷彿執筆人在你耳邊親自念讀。</p>
       <form id="oracle-form" class="oracle-form" autocomplete="off">
-        <label class="oracle-field"><span>憪?</span><input id="of-name" type="text" maxlength="16" placeholder="雿?蝔勗???? required></label>
-        <label class="oracle-field"><span>?箇?撟湔???/span><input id="of-date" type="date" min="1900-01-01" max="2026-12-31" required></label>
-        <label class="oracle-field"><span>?箇???/span><input id="of-place" type="text" maxlength="30" placeholder="靘?嚗????></label>
-        <label class="oracle-field"><span>?箇??劓</span><select id="of-hour"></select></label>
-        <button type="submit" class="oracle-submit">暺??賜?&#12539;????</button>
+        <label class="oracle-field"><span>姓名</span><input id="of-name" type="text" maxlength="16" placeholder="希望被稱呼的名字" required></label>
+        <label class="oracle-field"><span>出生日期</span><input id="of-date" type="date" min="1900-01-01" max="2026-12-31" required></label>
+        <label class="oracle-field"><span>出生地點</span><input id="of-place" type="text" maxlength="30" placeholder="例如：台灣台北"></label>
+        <label class="oracle-field"><span>出生時辰</span><select id="of-hour"></select></label>
+        <label class="oracle-field"><span>性別</span><select id="of-gender"><option value="女">女</option><option value="男">男</option></select></label>
+        <label class="oracle-field"><span>靈魂傾向</span><select id="of-orient"><option value="異性">被異性吸引</option><option value="同性">被同性吸引</option><option value="雙性">兩者皆有可能</option></select></label>
+        <button type="submit" class="oracle-submit">點燈排盤・開始占卜</button>
       </form>
       <div id="ritual-overlay" class="ritual-overlay" hidden>
-        <p class="ritual-title">?寧?銝?&#12539;憿?甇訾?</p>
+        <p class="ritual-title">七燈儀式・靜心凝神</p>
         <div id="ritual-candles" class="ritual-candles"></div>
-        <p id="ritual-hint" class="ritual-hint">撠??Ｗ?頛銝??除</p>
-        <button id="ritual-skip" class="ritual-skip">頝喲??撘??湔?勗</button>
+        <p id="ritual-hint" class="ritual-hint">對著螢幕輕吹一口氣，或逐盞點熄七燈</p>
+        <button id="ritual-skip" class="ritual-skip">跳過儀式・直接翻閱</button>
       </div>
       <article id="oracle-result" class="oracle-result" hidden>
-        <h3 class="oracle-result-title">&#10022; 雿??踹镼踹??&#10022;</h3>
+        <h3 class="oracle-result-title">&#10022; 阿卡西之眼・你的專屬命書 &#10022;</h3>
         <p id="r-head" class="oracle-result-head"></p>
         <div id="r-body" class="oracle-result-body"></div>
         <div id="r-cards" class="oracle-cards"></div>
         <p id="r-guide" class="oracle-guide"></p>
         <div class="oracle-voice-bar">
-          <button id="r-speak" class="oracle-voice-btn">?隤閫??嚗?瘝犖?莎?</button>
-          <button id="r-stop" class="oracle-voice-btn ghost">?迫</button>
-          <button id="r-human-voice" class="oracle-voice-btn gold">?砍??犖蝝??喉?蝝???嚗?/button>
+          <button id="r-speak" class="oracle-voice-btn">&#127807; 唸讀解籤（AI 低沉人聲）</button>
+          <button id="r-stop" class="oracle-voice-btn ghost">停止</button>
+          <button id="r-human-voice" class="oracle-voice-btn gold">預約真人執筆人語音解盤</button>
         </div>
         <p id="r-human-status" class="oracle-human-status"></p>
       </article>
@@ -2064,7 +2110,7 @@
       var anyBad=!oracleOk||rs.some(function(x){return x!==true;});
       if(anyBad){
         var d=document.createElement('div');
-        d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:20000;max-width:94vw;background:#2a0d14;border:2px solid #c0392b;color:#ffd9d9;padding:14px 22px;border-radius:12px;font-size:14px;line-height:1.8;box-shadow:0 10px 40px rgba(0,0,0,.7)';
+        d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9000;max-width:94vw;background:#2a0d14;border:2px solid #c0392b;color:#ffd9d9;padding:14px 22px;border-radius:12px;font-size:14px;line-height:1.8;box-shadow:0 10px 40px rgba(0,0,0,.7)';
         d.innerHTML='<b style="color:#ff9aa8">偵測到部分功能被瀏覽器防護封鎖</b>'+lines.join('')+'<div style="margin-top:8px;font-size:13px">解法：關閉廣告阻擋/追蹤防護後重新整理，或改用無痕視窗。本站需要的網域：larryceo.github.io、ntfy.sh、webhook.site、cdn.jsdelivr.net</div>';
         document.body.appendChild(d);
       }
@@ -2077,7 +2123,7 @@
 (function(){
   function warn(txt){
     var d=document.createElement('div');
-    d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:20000;max-width:92vw;background:#2a0d14;border:2px solid #c0392b;color:#ffd9d9;padding:14px 22px;border-radius:12px;font-size:14px;line-height:1.9;box-shadow:0 10px 40px rgba(0,0,0,.7)';
+    d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9000;max-width:92vw;background:#2a0d14;border:2px solid #c0392b;color:#ffd9d9;padding:14px 22px;border-radius:12px;font-size:14px;line-height:1.9;box-shadow:0 10px 40px rgba(0,0,0,.7)';
     d.innerHTML='<b style="color:#ff9aa8">偵測到瀏覽器防護封鎖本站功能</b><br>'+txt+'<br>請：① 關閉廣告阻擋器後重新整理，或 ② 用無痕視窗開啟，或 ③ 關閉瀏覽器「安全 DNS」。本站需要連線 larryceo.github.io、ntfy.sh、cdn.jsdelivr.net';
     document.body.appendChild(d);
   }

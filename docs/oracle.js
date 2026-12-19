@@ -5,52 +5,170 @@
   if (!window.AKASHA_ORACLE) return;
   var computeReport = window.AKASHA_ORACLE.computeReport;
 
-  /* ---------- 1. 開場電影（intro-a → intro-b → 片名卡） ---------- */
+  /* ---------- 1. 五段式電影開場（影片 → 心靈之問 ×5 → 靈魂檔案） ---------- */
   (function intro() {
     var ov = document.getElementById('intro-overlay');
     if (!ov) return;
-    var va = document.getElementById('intro-a');
-    var vb = document.getElementById('intro-b');
-    var card = document.getElementById('intro-card');
-    var skip = document.getElementById('intro-skip');
-    var muteBtn = document.getElementById('intro-mute');
+    var video = document.getElementById('intro-video');
+    var begin = document.getElementById('intro-begin');
+    var qPanel = document.getElementById('intro-question');
+    var profile = document.getElementById('intro-profile');
+    var skipBtn = document.getElementById('intro-skip');
+    var progress = document.getElementById('intro-progress');
+    var qEyebrow = document.getElementById('intro-q-eyebrow');
+    var qTitle = document.getElementById('intro-q-title');
+    var qOpts = document.getElementById('intro-q-opts');
     var done = false;
     try { if (sessionStorage.getItem('ak_intro') === '1') { ov.remove(); return; } } catch (e) {}
 
+    var EPISODES = [
+      { src: 'assets/ep1.mp4', eyebrow: '第一問・敲門', q: '深夜的圖書館，只為清醒的靈魂開門。你今晚推開這扇門，是為了——', opts: ['尋找前行的方向', '療癒一道舊傷', '聽見被埋沒的自己'] },
+      { src: 'assets/ep2.mp4', eyebrow: '第二問・翻頁', q: '這裡收藏著你靈魂的每一頁。此刻，你最想翻開哪一頁？', opts: ['愛與關係', '事業與天命', '我與自己的關係'] },
+      { src: 'assets/ep3.mp4', eyebrow: '第三問・選路', q: '這座橋通往你的過去與未來。若只能先看清一邊，你選——', opts: ['過去的答案', '未來的可能'] },
+      { src: 'assets/ep4.mp4', eyebrow: '第四問・勇氣', q: '執筆人轉身問你：面對真正的自己，你準備好了嗎？', opts: ['準備好了', '再給我一盞燈的勇氣'] },
+      { src: 'assets/ep5.mp4', eyebrow: '第五問・凝視', q: '宇宙之眼已經看見你。進入之前——你希望被它怎樣對待？', opts: ['理解我', '指引我', '原諒我'] }
+    ];
+    var idx = 0;
+    var muted = false;
+    var answers = [];
+    var safety = null;
+
     function finish() {
       if (done) return; done = true;
+      clearTimeout(safety);
       try { sessionStorage.setItem('ak_intro', '1'); } catch (e) {}
       ov.classList.add('intro-fade');
       setTimeout(function () { ov.remove(); }, 1400);
       document.dispatchEvent(new CustomEvent('akasha:intro-done'));
     }
-    function failSafe() { setTimeout(finish, 2500); }
 
-    if (muteBtn) muteBtn.addEventListener('click', function () {
-      [va, vb].forEach(function (v) { if (v) v.muted = !v.muted; });
-      muteBtn.textContent = (va && va.muted) ? '🔇' : '🔊';
-    });
-    if (skip) skip.addEventListener('click', finish);
+    function showPanel(el) {
+      [begin, qPanel, profile].forEach(function (p) { p.hidden = (p !== el); });
+      skipBtn.hidden = (el === profile);
+    }
 
-    var seq = [va, vb].filter(Boolean);
-    if (!seq.length) { failSafe(); return; }
-    var i = 0;
-    function next() {
-      if (i >= seq.length) {
-        if (card) { card.classList.add('intro-card-show'); setTimeout(finish, 2100); }
-        else finish();
+    function renderProgress() {
+      progress.hidden = false;
+      progress.innerHTML = EPISODES.map(function (_, i) {
+        return '<span class="intro-dot' + (i < idx ? ' done' : (i === idx ? ' on' : '')) + '"></span>';
+      }).join('');
+    }
+
+    function playEpisode(i) {
+      idx = i;
+      showPanel(null);
+      renderProgress();
+      var ep = EPISODES[i];
+      video.muted = muted;
+      video.poster = 'assets/moon_library_v1.jpg';
+      video.src = ep.src;
+      video.load();
+      clearTimeout(safety);
+      safety = setTimeout(function () { showQuestion(); }, 40000); // 影片卡住保底
+      video.addEventListener('ended', showQuestion, { once: true });
+      video.addEventListener('error', function () { clearTimeout(safety); showQuestion(); }, { once: true });
+      var p = video.play();
+      if (p && p.catch) p.catch(function () { clearTimeout(safety); showQuestion(); });
+    }
+
+    function showQuestion() {
+      clearTimeout(safety);
+      renderProgress();
+      var ep = EPISODES[idx];
+      qEyebrow.textContent = ep.eyebrow;
+      qTitle.textContent = ep.q;
+      qOpts.innerHTML = '';
+      ep.opts.forEach(function (opt, k) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'intro-opt';
+        b.textContent = opt;
+        b.style.setProperty('--opt-index', k);
+        b.addEventListener('click', function () {
+          answers[idx] = opt;
+          if (idx + 1 < EPISODES.length) playEpisode(idx + 1);
+          else showProfile();
+        });
+        qOpts.appendChild(b);
+      });
+      showPanel(qPanel);
+    }
+
+    /* 靈魂檔案表單 */
+    var form = document.getElementById('intro-profile-form');
+    var hourSel = document.getElementById('ip-hour');
+    if (hourSel && window.AKASHA_ORACLE) {
+      var ph = document.createElement('option');
+      ph.value = ''; ph.textContent = '請選擇出生時辰'; ph.disabled = true; ph.selected = true;
+      hourSel.appendChild(ph);
+      window.AKASHA_ORACLE.HOURS.forEach(function (t, i) {
+        var o = document.createElement('option'); o.value = i; o.textContent = t; hourSel.appendChild(o);
+      });
+      var unk = document.createElement('option'); unk.value = -1; unk.textContent = '時辰不確定'; hourSel.appendChild(unk);
+    }
+    function chipGroup(id, cb) {
+      var box = document.getElementById(id);
+      if (!box) return;
+      box.addEventListener('click', function (ev) {
+        var b = ev.target.closest('.intro-chip');
+        if (!b) return;
+        box.querySelectorAll('.intro-chip').forEach(function (c) { c.classList.remove('sel'); });
+        b.classList.add('sel');
+        box.dataset.v = b.dataset.v;
+        if (cb) cb(b.dataset.v);
+      });
+    }
+    chipGroup('ip-gender');
+    chipGroup('ip-orient');
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var dateV = document.getElementById('ip-date').value;
+      var hour = hourSel ? parseInt(hourSel.value, 10) : -1;
+    var genderSel = document.getElementById('of-gender');
+    var orientSel = document.getElementById('of-orient');
+    var gender = genderSel ? genderSel.value : '';
+    var orient = orientSel ? orientSel.value : '';
+      var gender = (document.getElementById('ip-gender').dataset.v) || '';
+      var orient = (document.getElementById('ip-orient').dataset.v) || '';
+      var missing = [];
+      if (!dateV) missing.push('出生日期');
+      if (hourSel && hourSel.value === '') missing.push('出生時間');
+      if (!gender) missing.push('性別');
+      if (!orient) missing.push('靈魂傾向');
+      if (missing.length) {
+        form.classList.add('intro-shake');
+        setTimeout(function () { form.classList.remove('intro-shake'); }, 600);
+        var firstEmpty = !dateV ? document.getElementById('ip-date')
+          : (hourSel && hourSel.value === '') ? hourSel
+          : !gender ? document.getElementById('ip-gender')
+          : document.getElementById('ip-orient');
+        if (firstEmpty && firstEmpty.focus) firstEmpty.focus();
         return;
       }
-      seq.forEach(function (v) { v.hidden = true; });
-      var v = seq[i++];
-      v.hidden = false;
-      v.load();
-      v.addEventListener('ended', next, { once: true });
-      v.addEventListener('error', function () { next(); }, { once: true });
-      var p = v.play(); if (p && p.catch) p.catch(function () { setTimeout(next, 1500); });
-    }
-    next();
-    failSafe();
+      var parts = dateV.split('-').map(Number);
+      var profile = {
+        y: parts[0], m: parts[1], d: parts[2],
+        place: (document.getElementById('ip-place').value || '').trim(),
+        hour: hour, gender: gender, orient: orient,
+        answers: answers, savedAt: new Date().toISOString()
+      };
+      try {
+        localStorage.setItem('akashaProfile', JSON.stringify(profile));
+        localStorage.setItem('ak_birth', JSON.stringify({ y: parts[0], m: parts[1], d: parts[2] }));
+      } catch (e) {}
+      finish();
+    });
+    var later = document.getElementById('ip-later');
+    if (later) later.addEventListener('click', finish);
+
+    var enter = document.getElementById('intro-enter');
+    var enterM = document.getElementById('intro-enter-muted');
+    if (enter) enter.addEventListener('click', function () { muted = false; playEpisode(0); });
+    if (enterM) enterM.addEventListener('click', function () { muted = true; playEpisode(0); });
+    if (skipBtn) skipBtn.addEventListener('click', function () { showProfile(); });
+
+    showPanel(begin);
   })();
 
   /* ---------- 2. 占卜流程 ---------- */
@@ -77,6 +195,22 @@
 
   var current = null;
 
+  /* 開場靈魂檔案預填 */
+  try {
+    var saved = JSON.parse(localStorage.getItem('akashaProfile') || 'null');
+    if (saved) {
+      var dEl = document.getElementById('of-date');
+      var pEl = document.getElementById('of-place');
+      if (dEl && saved.y) dEl.value = saved.y + '-' + String(saved.m).padStart(2, '0') + '-' + String(saved.d).padStart(2, '0');
+      if (pEl && saved.place) pEl.value = saved.place;
+      if (hourSel && saved.hour !== undefined) hourSel.value = String(saved.hour);
+      var gEl = document.getElementById('of-gender');
+      var oEl = document.getElementById('of-orient');
+      if (gEl && saved.gender) gEl.value = saved.gender;
+      if (oEl && saved.orient) oEl.value = saved.orient;
+    }
+  } catch (e) {}
+
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     var name = (document.getElementById('of-name').value || '').trim();
@@ -85,7 +219,7 @@
     var hour = hourSel ? parseInt(hourSel.value, 10) : -1;
     if (!name || !dateV) { form.classList.add('oracle-shake'); setTimeout(function () { form.classList.remove('oracle-shake'); }, 600); return; }
     var parts = dateV.split('-').map(Number);
-    current = { name: name, y: parts[0], m: parts[1], d: parts[2], place: place, hour: hour };
+    current = { name: name, y: parts[0], m: parts[1], d: parts[2], place: place, hour: hour, gender: gender, orient: orient };
     try { localStorage.setItem('ak_birth', JSON.stringify({ y: parts[0], m: parts[1], d: parts[2] })); } catch (e) {}
     startRitual();
   });

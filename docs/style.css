@@ -1148,18 +1148,59 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .chat-send:hover{filter:brightness(1.12)}
 .chat-note{padding:7px 14px 10px;font-size:10.5px;color:#7d7261;letter-spacing:.06em}
 @media (max-width:480px){.chat-fab-label{display:none}.chat-fab{padding:13px}}
-/* ===== 開場電影 ===== */
-.intro-overlay{position:fixed;inset:0;z-index:10000;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity 1.3s ease}
+/* ===== 五段式電影開場（影片 → 心靈之問 → 靈魂檔案） ===== */
+.intro-overlay{position:fixed;inset:0;z-index:10000;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity 1.3s ease;overflow:hidden}
 .intro-overlay.intro-fade{opacity:0;pointer-events:none}
-.intro-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.intro-card{position:relative;z-index:2;text-align:center;opacity:0;transform:scale(.94);transition:opacity 1.2s ease,transform 1.2s ease}
-.intro-card.intro-card-show{opacity:1;transform:scale(1)}
-.intro-card-title{font-family:"Noto Serif TC",serif;font-size:clamp(44px,8vw,96px);letter-spacing:.28em;color:#f0e2c0;text-shadow:0 0 34px rgba(212,162,78,.65),0 4px 22px rgba(0,0,0,.9);padding-left:.28em}
-.intro-card-sub{margin-top:18px;font-size:clamp(13px,1.6vw,17px);letter-spacing:.32em;color:#c8b184;padding-left:.32em}
-.intro-ctl{position:absolute;z-index:3;background:rgba(10,7,5,.55);border:1px solid rgba(212,162,78,.5);color:#e8c47c;border-radius:999px;padding:9px 18px;font-size:13px;letter-spacing:.14em;cursor:pointer;backdrop-filter:blur(6px)}
+.intro-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.intro-grain{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.5;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)}
+.intro-vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 30%,transparent 62%,rgba(0,0,0,.72))}
+.intro-panel{position:relative;z-index:2;width:min(92vw,560px);text-align:center;padding:34px 26px;background:rgba(7,6,10,.62);border:1px solid rgba(212,162,78,.32);border-radius:18px;backdrop-filter:blur(14px);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 60px rgba(142,27,44,.12);max-height:92dvh;overflow-y:auto}
+.intro-eyebrow{font-size:11px;letter-spacing:.42em;color:#9c8a63;margin-bottom:14px;padding-left:.42em}
+.intro-logo{font-family:"Noto Serif TC",serif;font-weight:600;font-size:clamp(38px,9vw,64px);letter-spacing:.22em;color:#f0e2c0;text-shadow:0 0 34px rgba(212,162,78,.6),0 4px 22px rgba(0,0,0,.9);padding-left:.22em;line-height:1.15}
+.intro-logo-line{width:64px;height:1px;margin:18px auto 14px;background:linear-gradient(90deg,transparent,#d4a24e,transparent)}
+.intro-tag{font-size:clamp(13px,1.7vw,16px);letter-spacing:.24em;color:#c8b184;padding-left:.24em}
+.intro-begin-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.intro-note{margin-top:16px;font-size:11px;letter-spacing:.2em;color:#6f6350}
+.intro-btn{border-radius:999px;padding:13px 26px;font-size:15px;letter-spacing:.16em;cursor:pointer;font-family:"Noto Sans TC",sans-serif;transition:filter .25s ease,background .25s ease,border-color .25s ease}
+.intro-btn-gold{background:linear-gradient(135deg,#e8c37a,#b3832f);color:#17110a;border:1px solid #e8c37a;font-weight:600;box-shadow:0 6px 26px rgba(212,162,78,.35)}
+.intro-btn-gold:hover{filter:brightness(1.12)}
+.intro-btn-ghost{background:rgba(10,7,5,.4);color:#c8b184;border:1px solid rgba(212,162,78,.4)}
+.intro-btn-ghost:hover{background:rgba(212,162,78,.16)}
+.intro-q-eyebrow{font-size:12px;letter-spacing:.4em;color:#c8a05a;margin-bottom:14px;padding-left:.4em}
+.intro-q-title{font-family:"Noto Serif TC",serif;font-weight:500;font-size:clamp(19px,4.6vw,26px);line-height:1.7;color:#f0e2c0;margin-bottom:22px}
+.intro-q-opts{display:flex;flex-direction:column;gap:11px}
+.intro-opt{--opt-index:0;background:rgba(212,162,78,.07);border:1px solid rgba(212,162,78,.38);color:#e8d9b0;border-radius:12px;padding:14px 18px;font-size:15.5px;letter-spacing:.1em;cursor:pointer;font-family:"Noto Sans TC",sans-serif;animation:introRise .55s both;animation-delay:calc(var(--opt-index)*.1s);transition:background .22s,border-color .22s,transform .22s}
+.intro-opt:hover{background:rgba(212,162,78,.2);border-color:#e8c37a;transform:translateY(-1px)}
+@keyframes introRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.intro-form{display:flex;flex-direction:column;gap:13px;text-align:left;margin-top:18px}
+.intro-field{display:flex;flex-direction:column;gap:6px}
+.intro-field>span{font-size:12px;letter-spacing:.22em;color:#b09c72}
+.intro-field input,.intro-field select{background:rgba(0,0,0,.5);border:1px solid rgba(212,162,78,.35);color:#f0e2c0;border-radius:10px;padding:11px 13px;font-size:15px;font-family:"Noto Sans TC",sans-serif;letter-spacing:.05em;color-scheme:dark}
+.intro-field input:focus,.intro-field select:focus{outline:none;border-color:#e8c37a;box-shadow:0 0 0 3px rgba(212,162,78,.15)}
+.intro-radio{display:flex;gap:9px;flex-wrap:wrap}
+.intro-chip{flex:1;min-width:86px;background:rgba(0,0,0,.45);border:1px solid rgba(212,162,78,.35);color:#c8b184;border-radius:999px;padding:10px 12px;font-size:14px;letter-spacing:.1em;cursor:pointer;font-family:"Noto Sans TC",sans-serif;transition:all .2s}
+.intro-chip:hover{background:rgba(212,162,78,.14)}
+.intro-chip.sel{background:linear-gradient(135deg,rgba(232,195,122,.92),rgba(179,131,47,.92));color:#17110a;border-color:#e8c37a;font-weight:600}
+.intro-form-submit{margin-top:8px;width:100%}
+.intro-shake{animation:introShake .5s}
+@keyframes introShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.intro-progress{position:absolute;z-index:3;top:max(20px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:9px}
+.intro-dot{width:8px;height:8px;border-radius:50%;background:rgba(212,162,78,.22);border:1px solid rgba(212,162,78,.4);transition:all .4s}
+.intro-dot.on{background:#e8c37a;box-shadow:0 0 10px rgba(232,195,122,.8)}
+.intro-dot.done{background:#b3832f}
+.intro-ctl{position:absolute;z-index:4;background:rgba(10,7,5,.55);border:1px solid rgba(212,162,78,.5);color:#e8c47c;border-radius:999px;padding:9px 18px;font-size:13px;letter-spacing:.14em;cursor:pointer;backdrop-filter:blur(6px);font-family:"Noto Sans TC",sans-serif}
 .intro-ctl:hover{background:rgba(212,162,78,.22)}
-.intro-mute{top:22px;right:22px}
-.intro-skip{bottom:26px;right:26px}
+.intro-skip{bottom:max(24px,env(safe-area-inset-bottom));right:22px}
+@media (max-width:560px){
+  .intro-panel{width:100vw;height:100dvh;max-height:none;border:0;border-radius:0;background:rgba(7,6,10,.55);display:flex;flex-direction:column;justify-content:center;padding:26px 20px calc(26px + env(safe-area-inset-bottom))}
+  .intro-q-title{margin-bottom:18px}
+  .intro-opt{padding:13px 15px;font-size:15px}
+  .intro-begin-actions{flex-direction:column;align-items:stretch;padding:0 12px}
+  .intro-skip{bottom:max(14px,env(safe-area-inset-bottom));right:14px;padding:8px 14px;font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .intro-opt{animation:none}
+}
 
 /* ===== 阿卡西命盤占卜 ===== */
 .oracle-section{position:relative;padding:96px 24px 110px;background:radial-gradient(1100px 480px at 50% -80px,rgba(90,20,32,.28),transparent 70%),linear-gradient(180deg,#0b0810,#060509 70%)}
