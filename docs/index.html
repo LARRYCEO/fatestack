@@ -1831,6 +1831,7 @@
             <span>複製閱讀清單</span>
             <svg width="24" height="24" aria-hidden="true"><use href="#icon-transcript"></use></svg>
           </button>
+          <button class="button button--outline" type="button" data-goto-pay>掃碼付款</button>
           <button class="dialog-secondary" type="button" data-edit-booking>修改選擇</button>
         </div>
         <p class="dialog-feedback" role="status" aria-live="polite" data-booking-feedback></p>
@@ -1937,6 +1938,7 @@
   <header class="chat-head">
     <div class="chat-title">阿卡西之眼｜線上客服</div>
     <div class="chat-status"><span class="chat-dot" id="chat-dot"></span><span id="chat-status-text">連線中…</span></div>
+    <button id="chat-pay" class="chat-pay" type="button">付款</button>
     <button id="chat-close" class="chat-close" aria-label="關閉">✕</button>
   </header>
   <div id="chat-log" class="chat-log"></div>
@@ -2089,6 +2091,69 @@
     }).catch(function () { setStatus(false, '留言模式（站方離線中）'); });
   }
   setInterval(function () { if (!panel.hidden) { poll(false); pollWhs(); } }, 6000);
+})();
+</script>
+<script>
+/* 掃碼付款對話框：客人掃碼付款後點「我已完成付款」→ 通知站方核對入款 */
+(function () {
+  'use strict';
+  var dlg = document.getElementById('pay-dialog');
+  if (!dlg) return;
+  var INBOX = 'akasha-eye-inbox-x7k9p2d4';
+  var WHS = 'https://webhook.site/a1524aff-93c7-4e8b-895e-42f1e2f47b84';
+  function vid() {
+    var v = null;
+    try { v = localStorage.getItem('ak_vid'); } catch (e) {}
+    if (!v) { v = 'v' + Math.random().toString(36).slice(2, 10); try { localStorage.setItem('ak_vid', v); } catch (e) {} }
+    return v;
+  }
+  var orderBox = dlg.querySelector('[data-pay-order]');
+  var planEl = dlg.querySelector('[data-pay-plan]');
+  var amountEl = dlg.querySelector('[data-pay-amount]');
+  var payerI = dlg.querySelector('[data-pay-payer]');
+  var last4I = dlg.querySelector('[data-pay-last4]');
+  var doneBtn = dlg.querySelector('[data-pay-done]');
+  var fb = dlg.querySelector('[data-pay-feedback]');
+  var current = { plan: '', amount: 0 };
+
+  function open(plan, amount) {
+    current.plan = plan || '';
+    current.amount = amount || 0;
+    if (orderBox) orderBox.hidden = !(plan && amount);
+    if (planEl) planEl.textContent = plan || '—';
+    if (amountEl) amountEl.textContent = amount ? ('NT$' + amount) : '—';
+    if (fb) fb.textContent = '';
+    dlg.hidden = false;
+    if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); }
+    dlg.classList.add('is-open');
+    document.body.classList.add('dialog-open');
+  }
+  window.akashaOpenPay = open;
+
+  var fab = document.getElementById('chat-fab');
+  var payBtn = document.getElementById('chat-pay');
+  if (payBtn) payBtn.addEventListener('click', function () { open('', 0); });
+
+  if (doneBtn) doneBtn.addEventListener('click', function () {
+    var payer = (payerI && payerI.value || '').trim();
+    var last4 = (last4I && last4I.value || '').trim();
+    var payload = JSON.stringify({
+      type: 'pay', v: vid(), n: payer || '訪客',
+      plan: current.plan, amount: current.amount,
+      payer: payer, last4: last4, channel: 'company-qr',
+      m: '【付款通知】' + (current.plan ? current.plan + ' ' : '') + (current.amount ? 'NT$' + current.amount + ' ' : '') + (payer ? '付款人：' + payer + ' ' : '') + (last4 ? '末四碼/交易號：' + last4 : ''),
+      t: Date.now()
+    });
+    function fbMsg(t) { if (fb) fb.textContent = t; }
+    doneBtn.disabled = true;
+    fetch('https://ntfy.sh/' + INBOX, { method: 'POST', body: payload })
+      .then(function () { fbMsg('已通知站方 ✦ 入款確認後會立即回覆你'); })
+      .catch(function () {
+        return fetch(WHS, { method: 'POST', body: payload }).then(function () { fbMsg('已通知站方 ✦ 入款確認後會立即回覆你'); });
+      })
+      .catch(function () { fbMsg('通知失敗，請直接在聊天室留言「我已付款」'); })
+      .finally(function () { setTimeout(function () { doneBtn.disabled = false; }, 3000); });
+  });
 })();
 </script>
 <script>

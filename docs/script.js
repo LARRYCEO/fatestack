@@ -1624,6 +1624,12 @@ $('[data-edit-booking]')?.addEventListener('click', () => {
   (checked || first)?.focus({ preventScroll: true });
 });
 
+$('[data-goto-pay]')?.addEventListener('click', () => {
+  if (window.akashaOpenPay) {
+    window.akashaOpenPay(state.plan?.name || '', state.plan?.price || 0);
+  }
+});
+
 async function copyText(text) {
   if (window.isSecureContext && navigator.clipboard?.writeText) {
     try {
